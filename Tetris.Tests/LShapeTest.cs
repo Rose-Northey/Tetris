@@ -42,7 +42,7 @@ public class LShapeTest
     public static TheoryData<Direction, List<Pixel>, Orientation> RotationCases => new()
     {
         { Direction.Clockwise,        eastL, Orientation.right },
-        { Direction.CounterClockwise, westL, Orientation.left  },
+        { Direction.CounterClockwise, westL, Orientation.left  }, 
     };
     
     [Theory]
