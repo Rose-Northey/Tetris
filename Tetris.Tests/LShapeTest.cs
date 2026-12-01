@@ -4,7 +4,7 @@ namespace Tetris.Tests;
 
 public class LShapeTest
 {
-    static List<Pixel> northL =
+    static List<Pixel> north =
     [
         new(new Coordinate(0, 1)),
         new(new Coordinate(1, 1)),
@@ -12,7 +12,7 @@ public class LShapeTest
         new(new Coordinate(2, 0))
     ];
 
-    public static List<Pixel> eastL =
+    public static List<Pixel> east =
     [
         new(new Coordinate(1, 0)),
         new(new Coordinate(1, 1)),
@@ -20,7 +20,7 @@ public class LShapeTest
         new(new Coordinate(2, 2))
     ];
 
-    static List<Pixel> westL =
+    static List<Pixel> west =
     [
         new(new Coordinate(1, 0)),
         new(new Coordinate(1, 1)),
@@ -34,22 +34,22 @@ public class LShapeTest
         var lShape = new LShape(new Coordinate(1, 1));
         lShape.currentOrientation = Orientation.zero;
         lShape.pixels.Should().BeEquivalentTo(
-            northL,
+            north,
             (options) => options.Excluding(pixel => pixel.color)
         );
     }
 
     public static TheoryData<Direction, List<Pixel>, Orientation> RotationCases => new()
     {
-        { Direction.Clockwise,        eastL, Orientation.right },
-        { Direction.CounterClockwise, westL, Orientation.left  }, 
+        { Direction.Clockwise,        east, Orientation.right },
+        { Direction.CounterClockwise, west, Orientation.left  }, 
     };
     
     [Theory]
     [MemberData(nameof(RotationCases))]
     public void rotationFindsNextOrientation(Direction direction, List<Pixel> desiredShape, Orientation desiredOrientation)
     {
-        var longShape = new LongShape(new Coordinate(1,1));
+        var longShape = new LShape(new Coordinate(1,1));
         longShape.currentOrientation = Orientation.zero;
         longShape.ActuallyRotateShape(direction);
         longShape.pixels.Should().BeEquivalentTo(
