@@ -5,7 +5,7 @@ namespace Tetris.Tests;
 public class ShapesOnGridTests
 {
     [Fact]
-    public void LShapeShouldRotateWhenAgainstLeftWall()
+    public void LongShapeShouldRotateWhenAgainstLeftWall()
     {
         List<Pixel> desiredPixels =
         [
@@ -19,7 +19,6 @@ public class ShapesOnGridTests
         var nGridSquaresAcross = 4;
         var shapeLocation = new Coordinate(2,2);
         var fallingShape = new LongShape(shapeLocation);
-        fallingShape.currentOrientation = Orientation.zero;
         fallingShape.ActuallyRotateShape(Direction.Clockwise);
         fallingShape.ActuallyTranslateShape(new Coordinate(-2,0));
         List<Pixel> settledPixels = new List<Pixel>();
@@ -36,4 +35,11 @@ public class ShapesOnGridTests
         fallingShape.pixels.Should()
             .BeEquivalentTo(desiredPixels, (options) => options.Excluding((pixel => pixel.color)));
     }
+    
+    //things I need to do this test:
+    //I need to know how many pixels are up and across
+    //I need to know where the other pixels are
+    //I don't need to know how it translates into the window dimentions
+    //I just need to have the grid and draw it using another class
+    
 }
