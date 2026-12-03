@@ -4,7 +4,7 @@ namespace Tetris;
 
 public abstract class Shape
 {
-    public readonly List<Pixel> pixels = [];
+    public readonly List<Block> Blocks = [];
     public Coordinate center;
     protected float xOffset;
     protected float yOffset;
@@ -39,9 +39,9 @@ public abstract class Shape
     private void colorShape()
     {
         var randomColor = GenerateColor();
-        foreach (var pixel in pixels)
+        foreach (var Block in Blocks)
         {
-            pixel.color = randomColor;
+            Block.color = randomColor;
         }
     }
     
@@ -49,19 +49,19 @@ public abstract class Shape
     public void ActuallyTranslateShape(Coordinate translation)
     {
         center = new Coordinate(center.x+translation.x, center.y+translation.y);
-        foreach (var pixel in pixels)
+        foreach (var Block in Blocks)
         {
-            pixel.coordinate = new Coordinate(pixel.coordinate.x + translation.x, pixel.coordinate.y + translation.y);
+            Block.coordinate = new Coordinate(Block.coordinate.x + translation.x, Block.coordinate.y + translation.y);
         }
     }
 
     public void ActuallyRotateShape(Direction direction)
     {
         currentOrientation = FindNewOrientation(direction);
-        foreach (var pixel in pixels)
+        foreach (var Block in Blocks)
         {
-            var (aspiringX, aspiringY) = findPixelRotatedCoordinates(direction, pixel.coordinate);
-            pixel.coordinate = new Coordinate(aspiringX, aspiringY);
+            var (aspiringX, aspiringY) = findBlockRotatedCoordinates(direction, Block.coordinate);
+            Block.coordinate = new Coordinate(aspiringX, aspiringY);
         }
     }
     
@@ -90,7 +90,7 @@ public abstract class Shape
         return newOrientation;
     }
     
-    private Coordinate findPixelRotatedCoordinates(Direction direction, Coordinate coordinate)
+    private Coordinate findBlockRotatedCoordinates(Direction direction, Coordinate coordinate)
     {
         if (direction == Direction.None) return coordinate;
         
@@ -111,10 +111,10 @@ public abstract class Shape
         return new Coordinate(originalLocation.x + translation.x, originalLocation.y + translation.y);
     }
 
-    public Coordinate findRotatedTranslatedPixelLocation(Pixel pixel, Coordinate translation,
+    public Coordinate findRotatedTranslatedBlockLocation(Block Block, Coordinate translation,
         Direction rotation)
     {
-        var rotatedLocation = findPixelRotatedCoordinates(rotation, pixel.coordinate);
+        var rotatedLocation = findBlockRotatedCoordinates(rotation, Block.coordinate);
         var rotatedAndTranslatedLocation = findTranslatedCoordinatetes(translation, rotatedLocation);
         return rotatedAndTranslatedLocation;
     }

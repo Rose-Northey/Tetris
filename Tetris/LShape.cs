@@ -8,11 +8,11 @@ public class LShape: JLSTZSShape
 
     protected override void CreateShape()
     {
-        var pixel1 = new Pixel(new Coordinate(center.x + 1, center.y - 1));
-        var pixel2 = new Pixel(center with { x = center.x - 1 });
-        var pixel3 = new Pixel(center);
-        var pixel4 = new Pixel(center with { x = center.x + 1 });
+        var Block1 = new Block(new Coordinate(center.x + 1, center.y - 1));
+        var Block2 = new Block(center with { x = center.x - 1 });
+        var Block3 = new Block(center);
+        var Block4 = new Block(center with { x = center.x + 1 });
 
-        pixels.AddRange(pixel1, pixel2, pixel3, pixel4);
+        Blocks.AddRange(Block1, Block2, Block3, Block4);
     }
 }

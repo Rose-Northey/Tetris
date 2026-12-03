@@ -8,14 +8,14 @@ public class SquareShape:Shape
     
     protected override void CreateShape()
     {
-        var pixel1 = new Pixel(new Coordinate(center.x - 1, center.y - 1));
-        var pixel2 = new Pixel(center with { y = center.y - 1 });
-        var pixel3 = new Pixel(center with { x = center.x - 1 });
-        var pixel4 = new Pixel(center);
+        var Block1 = new Block(new Coordinate(center.x - 1, center.y - 1));
+        var Block2 = new Block(center with { y = center.y - 1 });
+        var Block3 = new Block(center with { x = center.x - 1 });
+        var Block4 = new Block(center);
         
         xOffset = -0.5F;
         yOffset = -0.5F;
-        pixels.AddRange(pixel1, pixel2, pixel3, pixel4);
+        Blocks.AddRange(Block1, Block2, Block3, Block4);
     }
     
     protected override Dictionary<(Orientation initial, Orientation next), List<Coordinate>> FindWallKickLookup()

@@ -6,10 +6,7 @@ using Tetris;
 
 internal static class Program
 {
-    private const int nXPixelsInWindow = 30;
-    private const int nYPixelsInWindow = 30;
-    private const int windowWidth = Pixel.Width * nXPixelsInWindow;
-    private const int windowHeight = Pixel.Width * nYPixelsInWindow;
+
  
     private static readonly Color colourOfBG= Color.FromHSV(222, 0.55f, 0.18f);
 
@@ -18,11 +15,11 @@ internal static class Program
     {
         var gameState = new GameState
         {
-            ShapesOnGrid = new ShapesOnGrid(windowWidth,windowHeight)
+            ShapesOnGrid = new ShapesOnGrid()
         };
         gameState.ShapesOnGrid.onRowClear = gameState.onRowClear;
         gameState.Reset();
-        openTetrisInMiddleOfScreen(windowWidth, windowHeight);
+        openTetrisInMiddleOfScreen();
         while (!Raylib.WindowShouldClose())
         {
             gameState.gameTime += Raylib.GetFrameTime();
@@ -82,15 +79,15 @@ internal static class Program
         if (Raylib.IsKeyPressed(KeyboardKey.Z)) gameState.ShapesOnGrid.rotateFallingShape(Direction.CounterClockwise);
     }
 
-    static void openTetrisInMiddleOfScreen(int windowWidth, int windowHeight)
+    static void openTetrisInMiddleOfScreen()
     {
-        Raylib.InitWindow(windowWidth, windowHeight, "Tetris");
+        Raylib.InitWindow(Settings.WindowInPixels.width, Settings.WindowInPixels.height, "Tetris");
         var monitorPos = Raylib.GetMonitorPosition(1);
         var monitorWidth = Raylib.GetMonitorWidth(1);
         var monitorHeight = Raylib.GetMonitorHeight(1);
         Raylib.SetWindowPosition(
-            (int)(monitorPos.X + (monitorWidth - windowWidth) / 2),
-            (int)(monitorPos.Y + (monitorHeight - windowHeight) / 2)
+            (int)(monitorPos.X + (monitorWidth - Settings.WindowInPixels.width) / 2),
+            (int)(monitorPos.Y + (monitorHeight - Settings.WindowInPixels.width) / 2)
         );  
     }
 }

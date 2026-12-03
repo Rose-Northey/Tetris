@@ -7,58 +7,36 @@ public class ShapesOnGrid
     private int nWidth;
     private int nHeight;
     private readonly Coordinate origin;
-    private int nXPixelsInGrid= 5;
-    private int nYPixelsInGrid= 10;
+    private int nXBlocksInGrid= 5;
+    private int nYBlocksInGrid= 10;
     private Shape fallingShape;
     private Queue<Shape> waitingShapes;
-    private List<Pixel> settledPixels;
-    private static readonly Color colourOfGridFill = Color.FromHSV(222, 0.50f, 0.22f);
-    private static readonly Color colourOfGridBorder = Color.FromHSV(188, 0.80f, 0.85f);
-    private static readonly Color colourOfGridLines = Color.FromHSV(222, 0.45f, 0.32f);
+    private List<Block> settledBlocks;
     private int singleFrameScore;
     public Action onRowClear;
   
     
-    public ShapesOnGrid(int windowWidth, int windowHeight)
+    public ShapesOnGrid()
     {
-        var xOrigin = (windowWidth - Pixel.Width * nXPixelsInGrid) / 2;
-        var yOrigin = (windowHeight - Pixel.Width * nYPixelsInGrid) / 2;
-        origin = new Coordinate(xOrigin, yOrigin);
         ResetGrid();
         onRowClear = () => {};
     }
 
-    public ShapesOnGrid(int windowWidth, int windowHeight, Shape fallingShape, List<Pixel> settledPixels, int nXPixelsInGrid, int nYPixelsInGrid )
+    public ShapesOnGrid(int windowWidth, int windowHeight, Shape fallingShape, List<Block> settledBlocks, int nXBlocksInGrid, int nYBlocksInGrid )
     {
-        var xOrigin = (windowWidth - Pixel.Width * nXPixelsInGrid) / 2;
-        var yOrigin = (windowHeight - Pixel.Width * nYPixelsInGrid) / 2;
-        this.nXPixelsInGrid = nXPixelsInGrid;
-        this.nYPixelsInGrid = nYPixelsInGrid;
+        var xOrigin = (windowWidth - Settings.BlockInPixels.width * nXBlocksInGrid) / 2;
+        var yOrigin = (windowHeight - Settings.BlockInPixels.width * nYBlocksInGrid) / 2;
+        this.nXBlocksInGrid = nXBlocksInGrid;
+        this.nYBlocksInGrid = nYBlocksInGrid;
         origin = new Coordinate(xOrigin, yOrigin);
         waitingShapes = [];
         this.fallingShape = fallingShape;
-        this.settledPixels = settledPixels;
+        this.settledBlocks = settledBlocks;
         onRowClear = () => {};
         //TODO: remove this constructor once I've refactored to make only the necessary properties available
     }
     
-    private void DrawGrid()
-    {
-        var widthGrid = nXPixelsInGrid * Pixel.Width;
-        var heightGrid = nYPixelsInGrid * Pixel.Width;
-        const int lineWidth = 1;
-        Raylib.DrawRectangle(origin.x, origin.y, widthGrid, heightGrid,colourOfGridFill);
-     
-        for (var i = origin.x; i <= widthGrid+origin.x; i+= Pixel.Width)
-        {
-            Raylib.DrawRectangle(i, origin.y,lineWidth, heightGrid, colourOfGridLines);
-        }
-        for (var i = origin.y; i <= heightGrid + origin.y; i += Pixel.Width)
-        {
-            Raylib.DrawRectangle(origin.x, i, widthGrid, lineWidth, colourOfGridLines);
-        }
-        Raylib.DrawRectangleLines(origin.x-1, origin.y-1, widthGrid+2, heightGrid+2, colourOfGridBorder);
-    }
+
     
 
     public void PlaySingleFrame()
@@ -66,28 +44,28 @@ public class ShapesOnGrid
         enactGravity();
     }
  
-    private void DrawPixel(Pixel pixel)
+    private void DrawBlock(Block Block)
     {
-        var absolutePosition = gridToWindowCoordinates(pixel.coordinate); 
-        Raylib.DrawRectangle(absolutePosition.x, absolutePosition.y, Pixel.Width, Pixel.Width, pixel.color);
+        var absolutePosition = gridToWindowCoordinates(Block.coordinate); 
+        Raylib.DrawRectangle(absolutePosition.x, absolutePosition.y, Settings.BlockInPixels.width, Settings.BlockInPixels.width, Block.color);
     }
     
     public void DrawFrame()
     {
-        DrawGrid();
-        foreach (var pixel in fallingShape.pixels)
+        Renderer.DrawGrid();
+        foreach (var Block in fallingShape.Blocks)
         { 
-            if (pixel.coordinate.y<0) continue;
-            DrawPixel(pixel);
+            if (Block.coordinate.y<0) continue;
+            DrawBlock(Block);
         }
         
-        foreach (var pixel in settledPixels)
+        foreach (var Block in settledBlocks)
         {
-           DrawPixel(pixel);
+           DrawBlock(Block);
         }
 
   
-        int rightHandEdgeOfGameGrid = nXPixelsInGrid;
+        int rightHandEdgeOfGameGrid = nXBlocksInGrid;
         const int topOfGameGrid = 1;
         var rightCorner = new Coordinate(rightHandEdgeOfGameGrid, topOfGameGrid);
         var(rightHandEdgeOfGameGridCanvas,topOfGameGridCanvas) = gridToWindowCoordinates(rightCorner);
@@ -96,15 +74,15 @@ public class ShapesOnGrid
                     
         foreach (var shape in waitingShapes)
         {
-            foreach (var pixel in shape.pixels)
+            foreach (var Block in shape.Blocks)
             {
-                var diffX = pixel.coordinate.x - shape.center.x;
-                var diffY = pixel.coordinate.y - shape.center.y;
+                var diffX = Block.coordinate.x - shape.center.x;
+                var diffY = Block.coordinate.y - shape.center.y;
                 
                 var gridObjX = centerX + diffX*6;
                 var gridObjY = centerY + diffY*6;
 
-                Raylib.DrawRectangle(gridObjX, gridObjY, 6, 6, pixel.color);
+                Raylib.DrawRectangle(gridObjX, gridObjY, 6, 6, Block.color);
             }
             centerY += 30;
         }
@@ -112,15 +90,15 @@ public class ShapesOnGrid
 
     private Coordinate gridToWindowCoordinates(Coordinate gridLocation)
     {
-        var windowX = gridLocation.x * Pixel.Width + origin.x;
-        var windowY = gridLocation.y * Pixel.Width + origin.y;
+        var windowX = gridLocation.x * Settings.BlockInPixels.width + origin.x;
+        var windowY = gridLocation.y * Settings.BlockInPixels.width+ origin.y;
         return new Coordinate(windowX, windowY);
     }
 
 
     private void SpawnShape()
     {
-        var newShape = ShapeFactory.Create(new Coordinate(nXPixelsInGrid / 2, -1));
+        var newShape = ShapeFactory.Create(new Coordinate(nXBlocksInGrid / 2, -1));
         waitingShapes.Enqueue(newShape);
     }
     
@@ -133,7 +111,7 @@ public class ShapesOnGrid
         SpawnShape();
         SpawnShape();
         fallingShape = waitingShapes.Dequeue();
-        settledPixels = [];
+        settledBlocks = [];
     }
 
     private void enactGravity()
@@ -168,20 +146,20 @@ public class ShapesOnGrid
 
     private bool isWallKickViable(Coordinate translation,Direction rotation )
     {
-        return fallingShape.pixels.All(pixel =>
+        return fallingShape.Blocks.All(Block =>
         {
-            var newLocation = fallingShape.findRotatedTranslatedPixelLocation(pixel, translation, rotation);
+            var newLocation = fallingShape.findRotatedTranslatedBlockLocation(Block, translation, rotation);
             return isPlacementAllowed(newLocation);
         });
     }
 
     private void setFallingShape()
     {
-        foreach (var pixel in fallingShape.pixels)
+        foreach (var Block in fallingShape.Blocks)
         {
-            pixel.color.GetHSV(out var h, out var s, out var v);
-            pixel.color = Color.FromHSV(h, s - 0.1f, v - 0.1f);
-            settledPixels.Add(pixel);
+            Block.color.GetHSV(out var h, out var s, out var v);
+            Block.color = Color.FromHSV(h, s - 0.1f, v - 0.1f);
+            settledBlocks.Add(Block);
         }
         fallingShape = waitingShapes.Dequeue();
         SpawnShape();
@@ -190,9 +168,9 @@ public class ShapesOnGrid
 
     public bool isGameOver()
     {
-        foreach (var pixel in settledPixels)
+        foreach (var Block in settledBlocks)
         {
-            if (pixel.coordinate.y < 0) return true;
+            if (Block.coordinate.y < 0) return true;
         }
         return false;
     }
@@ -204,50 +182,50 @@ public class ShapesOnGrid
 
     private bool isShapeMovementAllowed(Shape shape, Direction direction,Coordinate movement)
     {
-        return shape.pixels.All(pixel =>
+        return shape.Blocks.All(Block =>
         {
-            var aspiringLocation = shape.findRotatedTranslatedPixelLocation(pixel, movement, direction);
+            var aspiringLocation = shape.findRotatedTranslatedBlockLocation(Block, movement, direction);
             return isPlacementAllowed(aspiringLocation);
         });
     }
 
     private void removeFullRows()
     {
-        for (var rowNumber = 0; rowNumber < nYPixelsInGrid; rowNumber++)
+        for (var rowNumber = 0; rowNumber < nYBlocksInGrid; rowNumber++)
         {
-            var pixelsInRow = settledPixels.Where((pixel) => pixel.coordinate.y == rowNumber);
-            if (isRowFull(pixelsInRow)) continue;
+            var BlocksInRow = settledBlocks.Where((Block) => Block.coordinate.y == rowNumber);
+            if (isRowFull(BlocksInRow)) continue;
             onRowClear();
-            settledPixels.RemoveAll((pixel)=>pixelsInRow.Contains(pixel));
-            moveSettledPixelsDown(rowNumber);
+            settledBlocks.RemoveAll((Block)=>BlocksInRow.Contains(Block));
+            moveSettledBlocksDown(rowNumber);
         }
     }
 
     private bool isLocatedInsideGrid(Coordinate location)
     {
-        var isXInBounds = location.x >= 0 && location.x < nXPixelsInGrid;
-        var isYInBounds = location.y <= nYPixelsInGrid - 1;
+        var isXInBounds = location.x >= 0 && location.x < nXBlocksInGrid;
+        var isYInBounds = location.y <= nYBlocksInGrid - 1;
         return isXInBounds && isYInBounds;
     }
 
     private bool isLocationFree(Coordinate location)
     {
-        var locationIsTaken = settledPixels.Any((pixel) => pixel.coordinate.x == location.x && pixel.coordinate.y == location.y);
+        var locationIsTaken = settledBlocks.Any((Block) => Block.coordinate.x == location.x && Block.coordinate.y == location.y);
         return !locationIsTaken;
     }
     
-    private bool isRowFull(IEnumerable<Pixel> pixelsInRow)
+    private bool isRowFull(IEnumerable<Block> BlocksInRow)
     {
-        return pixelsInRow.Count() != nXPixelsInGrid;
+        return BlocksInRow.Count() != nXBlocksInGrid;
     }
 
-    private void moveSettledPixelsDown(int removedRowNumber)
+    private void moveSettledBlocksDown(int removedRowNumber)
     {
-        foreach (var settledPixel in settledPixels)
+        foreach (var settledBlock in settledBlocks)
         {
-            if (settledPixel.coordinate.y < removedRowNumber)
+            if (settledBlock.coordinate.y < removedRowNumber)
             {
-                settledPixel.coordinate = settledPixel.coordinate with { y = settledPixel.coordinate.y+1 };
+                settledBlock.coordinate = settledBlock.coordinate with { y = settledBlock.coordinate.y+1 };
             }
         }
     }

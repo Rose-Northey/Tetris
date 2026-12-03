@@ -7,7 +7,7 @@ public class ShapesOnGridTests
     [Fact]
     public void LongShapeShouldRotateWhenAgainstLeftWall()
     {
-        List<Pixel> desiredPixels =
+        List<Block> desiredBlocks =
         [
             new (new Coordinate(0,2)),
             new (new Coordinate(1,2)),
@@ -21,24 +21,25 @@ public class ShapesOnGridTests
         var fallingShape = new LongShape(shapeLocation);
         fallingShape.ActuallyRotateShape(Direction.Clockwise);
         fallingShape.ActuallyTranslateShape(new Coordinate(-2,0));
-        List<Pixel> settledPixels = new List<Pixel>();
+        List<Block> settledBlocks = new List<Block>();
         var myGrid = new ShapesOnGrid(
-            nXSquaresAcrossInWindow * Pixel.Width, 
-            nYSquaresAcrossInWindow * Pixel.Width,
+            nXSquaresAcrossInWindow * Settings.BlockInPixels.width, 
+            nYSquaresAcrossInWindow * Settings.BlockInPixels.height,
             fallingShape,
-            settledPixels,
+            settledBlocks,
             nGridSquaresAcross,
             nGridSquaresAcross
             );
         myGrid.rotateFallingShape(Direction.Clockwise);
         fallingShape.currentOrientation.Should().Be(Orientation.two);
-        fallingShape.pixels.Should()
-            .BeEquivalentTo(desiredPixels, (options) => options.Excluding((pixel => pixel.color)));
+        fallingShape.Blocks.Should()
+            .BeEquivalentTo(desiredBlocks, (options) => options.Excluding((Block => Block.color)));
     }
     
     //things I need to do this test:
-    //I need to know how many pixels are up and across
-    //I need to know where the other pixels are
+    //I need to know how many Blocks are up and across
+    //I need to know where the other Blocks are
+    //Falling Shape and Location
     //I don't need to know how it translates into the window dimentions
     //I just need to have the grid and draw it using another class
     

@@ -5,7 +5,7 @@ namespace Tetris.Tests;
 public class ZShapeTests
 {
         
-    private readonly List<Pixel> north =
+    private readonly List<Block> north =
     [
         new(new Coordinate(0,0)),
         new(new Coordinate(1,0)),
@@ -13,7 +13,7 @@ public class ZShapeTests
         new(new Coordinate(2,1))
     ];
 
-    private static readonly List<Pixel> east =
+    private static readonly List<Block> east =
     [
         new(new Coordinate(1,1)),
         new(new Coordinate(1,2)),
@@ -21,7 +21,7 @@ public class ZShapeTests
         new(new Coordinate(2,1))
     ];
 
-    private static readonly List<Pixel> west =
+    private static readonly List<Block> west =
     [
         new(new Coordinate(1,0)),
         new(new Coordinate(1,1)),
@@ -33,12 +33,12 @@ public class ZShapeTests
     public void InitialShapeIsNorth()
     {
         Shape myZShape = new ZShape(new Coordinate(1, 1));
-        myZShape.pixels.Should().BeEquivalentTo(
+        myZShape.Blocks.Should().BeEquivalentTo(
             north,
-            options => options.Excluding(pixel => pixel.color));
+            options => options.Excluding(Block => Block.color));
     }
 
-    public static TheoryData<Direction, List<Pixel>, Orientation> RotationCases = new()
+    public static TheoryData<Direction, List<Block>, Orientation> RotationCases = new()
     {
         { Direction.Clockwise, east, Orientation.right },
         { Direction.CounterClockwise, west, Orientation.left }
@@ -46,13 +46,13 @@ public class ZShapeTests
 
     [Theory]
     [MemberData(nameof(RotationCases))]
-    public void RotatesToOrientation(Direction rotation, List<Pixel> desiredPixels, Orientation desiredOrientation)
+    public void RotatesToOrientation(Direction rotation, List<Block> desiredBlocks, Orientation desiredOrientation)
     {
         Shape myZShape = new ZShape(new Coordinate(1, 1));
         myZShape.ActuallyRotateShape(rotation);
-        myZShape.pixels.Should().BeEquivalentTo(
-            desiredPixels,
-            options => options.Excluding(pixel => pixel.color)
+        myZShape.Blocks.Should().BeEquivalentTo(
+            desiredBlocks,
+            options => options.Excluding(Block => Block.color)
         );
         myZShape.currentOrientation.Should().Be(desiredOrientation);
     }

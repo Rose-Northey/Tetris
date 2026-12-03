@@ -4,7 +4,7 @@ namespace Tetris.Tests;
 
 public class JShapeTest
 {
-    static List<Pixel> northJ =
+    static List<Block> northJ =
     [
         new(new Coordinate(0, 0)),
         new(new Coordinate(0, 1)),
@@ -12,7 +12,7 @@ public class JShapeTest
         new(new Coordinate(2, 1))
     ];
 
-    public static List<Pixel> eastJ =
+    public static List<Block> eastJ =
     [
         new(new Coordinate(1, 0)),
         new(new Coordinate(1, 1)),
@@ -20,7 +20,7 @@ public class JShapeTest
         new(new Coordinate(2, 0))
     ];
 
-    static List<Pixel> westJ =
+    static List<Block> westJ =
     [
         new(new Coordinate(1,0)),
         new(new Coordinate(1,1)),
@@ -33,13 +33,13 @@ public class JShapeTest
     {
         var jShape = new JShape(new Coordinate(1, 1));
         jShape.currentOrientation = Orientation.zero;
-        jShape.pixels.Should().BeEquivalentTo(
+        jShape.Blocks.Should().BeEquivalentTo(
             northJ,
-            (options) => options.Excluding(pixel => pixel.color)
+            (options) => options.Excluding(Block => Block.color)
         );
     }
 
-    public static TheoryData<Direction, List<Pixel>, Orientation> RotationCases => new()
+    public static TheoryData<Direction, List<Block>, Orientation> RotationCases => new()
     {
         { Direction.Clockwise,        eastJ, Orientation.right },
         { Direction.CounterClockwise, westJ, Orientation.left  }, 
@@ -47,14 +47,14 @@ public class JShapeTest
     
     [Theory]
     [MemberData(nameof(RotationCases))]
-    public void rotationFindsNextOrientation(Direction direction, List<Pixel> desiredShape, Orientation desiredOrientation)
+    public void rotationFindsNextOrientation(Direction direction, List<Block> desiredShape, Orientation desiredOrientation)
     {
         var jShape = new JShape(new Coordinate(1,1));
         jShape.currentOrientation = Orientation.zero;
         jShape.ActuallyRotateShape(direction);
-        jShape.pixels.Should().BeEquivalentTo(
+        jShape.Blocks.Should().BeEquivalentTo(
             desiredShape,
-            (options)=>options.Excluding((pixel)=>pixel.color)
+            (options)=>options.Excluding((Block)=>Block.color)
         );
         jShape.currentOrientation.Should().Be(desiredOrientation);
     } 

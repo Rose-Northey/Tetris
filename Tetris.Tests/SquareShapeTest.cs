@@ -4,7 +4,7 @@ namespace Tetris.Tests;
 
 public class SquareShapeTest
 {
-    private static List<Pixel> north =
+    private static List<Block> north =
     [
         new (new Coordinate(1, 0)),
         new (new Coordinate(1, 1)),
@@ -17,9 +17,9 @@ public class SquareShapeTest
     public void SquareIsInstantiatedAtNorth()
     {
         Shape squareShape = new SquareShape(new Coordinate(2,1));
-        squareShape.pixels.Should().BeEquivalentTo(
+        squareShape.Blocks.Should().BeEquivalentTo(
             north,
-            (options) => options.Excluding(pixel => pixel.color)
+            (options) => options.Excluding(Block => Block.color)
         );
     }
 
@@ -30,9 +30,9 @@ public class SquareShapeTest
     {
         Shape squareShape = new SquareShape(new Coordinate(2, 1));
         squareShape.ActuallyRotateShape(direction);
-        squareShape.pixels.Should().BeEquivalentTo(
+        squareShape.Blocks.Should().BeEquivalentTo(
             north,
-            (options) => options.Excluding(pixel => pixel.color)
+            (options) => options.Excluding(Block => Block.color)
             );
     }
 }

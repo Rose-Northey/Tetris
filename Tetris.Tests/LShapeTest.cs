@@ -4,7 +4,7 @@ namespace Tetris.Tests;
 
 public class LShapeTest
 {
-    static List<Pixel> north =
+    static List<Block> north =
     [
         new(new Coordinate(0, 1)),
         new(new Coordinate(1, 1)),
@@ -12,7 +12,7 @@ public class LShapeTest
         new(new Coordinate(2, 0))
     ];
 
-    public static List<Pixel> east =
+    public static List<Block> east =
     [
         new(new Coordinate(1, 0)),
         new(new Coordinate(1, 1)),
@@ -20,7 +20,7 @@ public class LShapeTest
         new(new Coordinate(2, 2))
     ];
 
-    static List<Pixel> west =
+    static List<Block> west =
     [
         new(new Coordinate(1, 0)),
         new(new Coordinate(1, 1)),
@@ -33,13 +33,13 @@ public class LShapeTest
     {
         var lShape = new LShape(new Coordinate(1, 1));
         lShape.currentOrientation = Orientation.zero;
-        lShape.pixels.Should().BeEquivalentTo(
+        lShape.Blocks.Should().BeEquivalentTo(
             north,
-            (options) => options.Excluding(pixel => pixel.color)
+            (options) => options.Excluding(Block => Block.color)
         );
     }
 
-    public static TheoryData<Direction, List<Pixel>, Orientation> RotationCases => new()
+    public static TheoryData<Direction, List<Block>, Orientation> RotationCases => new()
     {
         { Direction.Clockwise,        east, Orientation.right },
         { Direction.CounterClockwise, west, Orientation.left  }, 
@@ -47,14 +47,14 @@ public class LShapeTest
     
     [Theory]
     [MemberData(nameof(RotationCases))]
-    public void rotationFindsNextOrientation(Direction direction, List<Pixel> desiredShape, Orientation desiredOrientation)
+    public void rotationFindsNextOrientation(Direction direction, List<Block> desiredShape, Orientation desiredOrientation)
     {
         var longShape = new LShape(new Coordinate(1,1));
         longShape.currentOrientation = Orientation.zero;
         longShape.ActuallyRotateShape(direction);
-        longShape.pixels.Should().BeEquivalentTo(
+        longShape.Blocks.Should().BeEquivalentTo(
             desiredShape,
-            (options)=>options.Excluding((pixel)=>pixel.color)
+            (options)=>options.Excluding((Block)=>Block.color)
         );
         longShape.currentOrientation.Should().Be(desiredOrientation);
     } 

@@ -3,7 +3,6 @@ namespace Tetris;
 public class GameState
 {
     public ShapesOnGrid ShapesOnGrid;
-    public Grid grid;
     public float gameTime;
     public float gameSpeed;
     public GameStatus gameStatus;
