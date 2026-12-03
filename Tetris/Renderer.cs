@@ -1,4 +1,5 @@
 using Raylib_cs;
+using static Tetris.Settings;
 
 namespace Tetris;
 
@@ -9,17 +10,83 @@ public static class Renderer
     
     public static void DrawGrid()
     {
-        Raylib.DrawRectangle(Settings.Origin.x, Settings.Origin.y, Settings.GridInPixels.width, Settings.GridInPixels.height,Colours.Fill);
+        Raylib.DrawRectangle(Origin.x, Origin.y, GridInPixels.width, GridInPixels.height,Colours.Fill);
      
-        for (var i = Settings.Origin.x; i <= Settings.GridInPixels.width+Settings.Origin.x; i+= Settings.BlockInPixels.width)
+        for (var i = Origin.x; i <= GridInPixels.width + Origin.x; i+= BlockInPixels.width)
         {
-            Raylib.DrawRectangle(i, Settings.Origin.y,lineWidth, Settings.GridInPixels.height, Colours.PrimaryLines);
+            Raylib.DrawRectangle(i, Origin.y,lineWidth, GridInPixels.height, Colours.SecondaryLines);
         }
-        for (var i = Settings.Origin.y; i <= Settings.GridInPixels.height + Settings.Origin.y; i += Settings.BlockInPixels.height)
+        for (var i = Origin.y; i <= GridInPixels.height + Origin.y; i += BlockInPixels.height)
         {
-            Raylib.DrawRectangle(Settings.Origin.x, i, Settings.GridInPixels.width, lineWidth, Colours.SecondaryLines);
+            Raylib.DrawRectangle(Origin.x, i, GridInPixels.width, lineWidth, Colours.SecondaryLines);
         }
-        Raylib.DrawRectangleLines(Settings.Origin.x-1, Settings.Origin.y-1, Settings.GridInPixels.width+2, Settings.GridInPixels.height+2, Colours.PrimaryLines);
+        Raylib.DrawRectangleLines(Origin.x-1, Origin.y-1, GridInPixels.width+2, GridInPixels.height+2, Colours.PrimaryLines);
     }
+
+    
+    private static Coordinate gridToWindowCoordinates(Coordinate gridLocation)
+    {
+        var windowX = gridLocation.x * Settings.BlockInPixels.width + Settings.Origin.x;
+        var windowY = gridLocation.y * Settings.BlockInPixels.width+ Settings.Origin.y;
+        return new Coordinate(windowX, windowY);
+    }
+    
+    private static void DrawBlock(Block Block)
+    {
+        var absolutePosition = gridToWindowCoordinates(Block.coordinate); 
+        Raylib.DrawRectangle(absolutePosition.x, absolutePosition.y, Settings.BlockInPixels.width, Settings.BlockInPixels.width, Block.color);
+    }
+
+    
+    public static void DrawFrame(Shape fallingShape, List<Block> settledBlocks, Queue<Shape> waitingShapes)
+    {
+        DrawGrid();
+        DrawFallingShape(fallingShape);
+        DrawSettledBlocks(settledBlocks);
+        DrawWaitingShapes(waitingShapes);
+    }
+
+    public static void DrawFallingShape(Shape fallingShape)
+    {
+        foreach (var Block in fallingShape.Blocks)
+        { 
+            if (Block.coordinate.y<0) continue;
+            DrawBlock(Block);
+        }
+    }
+
+    private static void DrawSettledBlocks(List<Block> settledBlocks)
+    {
+        foreach (var Block in settledBlocks)
+        {
+            DrawBlock(Block);
+        }
+    }
+
+    private static void DrawWaitingShapes(Queue<Shape> waitingShapes)
+    {
+        const int topOfGameGrid = 1;
+        var rightCorner = new Coordinate(GridInBlocks.width, topOfGameGrid);
+        var(rightHandEdgeOfGameGridCanvas,topOfGameGridCanvas) = gridToWindowCoordinates(rightCorner);
+        var centerX = rightHandEdgeOfGameGridCanvas + 10;
+        var centerY = topOfGameGridCanvas - 15;
+                    
+        foreach (var shape in waitingShapes)
+        {
+            foreach (var Block in shape.Blocks)
+            {
+                var diffX = Block.coordinate.x - shape.center.x;
+                var diffY = Block.coordinate.y - shape.center.y;
+                
+                var gridObjX = centerX + diffX*6;
+                var gridObjY = centerY + diffY*6;
+
+                Raylib.DrawRectangle(gridObjX, gridObjY, 6, 6, Block.color);
+            }
+            centerY += 30;
+        }
+    }
+    
+    
     
 }

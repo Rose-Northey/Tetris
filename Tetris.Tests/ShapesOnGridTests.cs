@@ -23,8 +23,6 @@ public class ShapesOnGridTests
         fallingShape.ActuallyTranslateShape(new Coordinate(-2,0));
         List<Block> settledBlocks = new List<Block>();
         var myGrid = new ShapesOnGrid(
-            nXSquaresAcrossInWindow * Settings.BlockInPixels.width, 
-            nYSquaresAcrossInWindow * Settings.BlockInPixels.height,
             fallingShape,
             settledBlocks,
             nGridSquaresAcross,

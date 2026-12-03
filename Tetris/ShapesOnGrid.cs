@@ -6,15 +6,14 @@ public class ShapesOnGrid
 {
     private int nWidth;
     private int nHeight;
-    private readonly Coordinate origin;
-    private int nXBlocksInGrid= 5;
-    private int nYBlocksInGrid= 10;
+    private readonly int nXBlocksInGrid= 5;
+    private readonly int nYBlocksInGrid= 10;
     private Shape fallingShape;
     private Queue<Shape> waitingShapes;
     private List<Block> settledBlocks;
     private int singleFrameScore;
     public Action onRowClear;
-  
+    
     
     public ShapesOnGrid()
     {
@@ -22,78 +21,27 @@ public class ShapesOnGrid
         onRowClear = () => {};
     }
 
-    public ShapesOnGrid(int windowWidth, int windowHeight, Shape fallingShape, List<Block> settledBlocks, int nXBlocksInGrid, int nYBlocksInGrid )
+    public ShapesOnGrid(Shape fallingShape, List<Block> settledBlocks, int nXBlocksInGrid, int nYBlocksInGrid )
     {
-        var xOrigin = (windowWidth - Settings.BlockInPixels.width * nXBlocksInGrid) / 2;
-        var yOrigin = (windowHeight - Settings.BlockInPixels.width * nYBlocksInGrid) / 2;
         this.nXBlocksInGrid = nXBlocksInGrid;
         this.nYBlocksInGrid = nYBlocksInGrid;
-        origin = new Coordinate(xOrigin, yOrigin);
         waitingShapes = [];
         this.fallingShape = fallingShape;
         this.settledBlocks = settledBlocks;
         onRowClear = () => {};
         //TODO: remove this constructor once I've refactored to make only the necessary properties available
     }
-    
 
-    
+    public void DrawFrame()
+    {
+        Renderer.DrawFrame(fallingShape, settledBlocks, waitingShapes);
+    }
 
     public void PlaySingleFrame()
     {
         enactGravity();
     }
  
-    private void DrawBlock(Block Block)
-    {
-        var absolutePosition = gridToWindowCoordinates(Block.coordinate); 
-        Raylib.DrawRectangle(absolutePosition.x, absolutePosition.y, Settings.BlockInPixels.width, Settings.BlockInPixels.width, Block.color);
-    }
-    
-    public void DrawFrame()
-    {
-        Renderer.DrawGrid();
-        foreach (var Block in fallingShape.Blocks)
-        { 
-            if (Block.coordinate.y<0) continue;
-            DrawBlock(Block);
-        }
-        
-        foreach (var Block in settledBlocks)
-        {
-           DrawBlock(Block);
-        }
-
-  
-        int rightHandEdgeOfGameGrid = nXBlocksInGrid;
-        const int topOfGameGrid = 1;
-        var rightCorner = new Coordinate(rightHandEdgeOfGameGrid, topOfGameGrid);
-        var(rightHandEdgeOfGameGridCanvas,topOfGameGridCanvas) = gridToWindowCoordinates(rightCorner);
-        var centerX = rightHandEdgeOfGameGridCanvas + 10;
-        var centerY = topOfGameGridCanvas - 15;
-                    
-        foreach (var shape in waitingShapes)
-        {
-            foreach (var Block in shape.Blocks)
-            {
-                var diffX = Block.coordinate.x - shape.center.x;
-                var diffY = Block.coordinate.y - shape.center.y;
-                
-                var gridObjX = centerX + diffX*6;
-                var gridObjY = centerY + diffY*6;
-
-                Raylib.DrawRectangle(gridObjX, gridObjY, 6, 6, Block.color);
-            }
-            centerY += 30;
-        }
-    }
-
-    private Coordinate gridToWindowCoordinates(Coordinate gridLocation)
-    {
-        var windowX = gridLocation.x * Settings.BlockInPixels.width + origin.x;
-        var windowY = gridLocation.y * Settings.BlockInPixels.width+ origin.y;
-        return new Coordinate(windowX, windowY);
-    }
 
 
     private void SpawnShape()
