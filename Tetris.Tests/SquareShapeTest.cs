@@ -29,7 +29,7 @@ public class SquareShapeTest
     public void RotatatingShapeDoesNotChangeLocation(Direction direction)
     {
         Shape squareShape = new SquareShape(new Coordinate(2, 1));
-        squareShape.ActuallyRotateShape(direction);
+        squareShape.Rotate(direction);
         squareShape.Blocks.Should().BeEquivalentTo(
             north,
             (options) => options.Excluding(Block => Block.color)

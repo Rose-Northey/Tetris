@@ -49,7 +49,7 @@ public class SShapeTests
     public void RotatesToOrientation(Direction rotation, List<Block> desiredBlocks, Orientation desiredOrientation)
     {
         Shape mySShape = new SShape(new Coordinate(1, 1));
-        mySShape.ActuallyRotateShape(rotation);
+        mySShape.Rotate(rotation);
         mySShape.Blocks.Should().BeEquivalentTo(
             desiredBlocks,
             options => options.Excluding(Block => Block.color)

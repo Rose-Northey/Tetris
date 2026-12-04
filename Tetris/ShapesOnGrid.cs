@@ -8,9 +8,9 @@ public class ShapesOnGrid
     private int nHeight;
     private readonly int nXBlocksInGrid= 5;
     private readonly int nYBlocksInGrid= 10;
-    private Shape fallingShape;
-    private Queue<Shape> waitingShapes;
-    private List<Block> settledBlocks;
+    public Shape fallingShape { get; private set; }
+    public Queue<Shape> waitingShapes { get; private set; }
+    public List<Block> settledBlocks { get; private set; }
     private int singleFrameScore;
     public Action onRowClear;
     
@@ -31,11 +31,7 @@ public class ShapesOnGrid
         onRowClear = () => {};
         //TODO: remove this constructor once I've refactored to make only the necessary properties available
     }
-
-    public void DrawFrame()
-    {
-        Renderer.DrawFrame(fallingShape, settledBlocks, waitingShapes);
-    }
+    
 
     public void PlaySingleFrame()
     {
@@ -67,7 +63,7 @@ public class ShapesOnGrid
         
         if (isShapeMovementAllowed(fallingShape,Direction.None,new Coordinate(0,1)))
         {
-            fallingShape.ActuallyTranslateShape(new Coordinate(0, 1));
+            fallingShape.Translate(new Coordinate(0, 1));
             return;
         }
         setFallingShape();
@@ -76,7 +72,7 @@ public class ShapesOnGrid
     public void translateFallingShape(Coordinate movement)
     {
         if(!isShapeMovementAllowed(fallingShape,Direction.None, movement)) return;
-        fallingShape.ActuallyTranslateShape(movement);
+        fallingShape.Translate(movement);
     }
     
     public void rotateFallingShape(Direction direction)
@@ -87,8 +83,8 @@ public class ShapesOnGrid
         var wallKickCoordinates = fallingShape.wallKickLookup[(initial:initialOrientation, next: nextOrientation)];
         var viableWallKickTranslation = wallKickCoordinates.FirstOrDefault(coordinate => isWallKickViable(coordinate, direction),null);
         if (viableWallKickTranslation is null) return;
-        fallingShape.ActuallyRotateShape(direction);
-        fallingShape.ActuallyTranslateShape(viableWallKickTranslation);
+        fallingShape.Rotate(direction);
+        fallingShape.Translate(viableWallKickTranslation);
     }
 
 

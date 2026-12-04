@@ -9,36 +9,164 @@ public class ShapesOnGridTests
     {
         List<Block> desiredBlocks =
         [
-            new (new Coordinate(0,2)),
-            new (new Coordinate(1,2)),
-            new (new Coordinate(2,2)),
-            new (new Coordinate(3,2))
+            new(new Coordinate(0, 2)),
+            new(new Coordinate(1, 2)),
+            new(new Coordinate(2, 2)),
+            new(new Coordinate(3, 2))
         ];
-        var nXSquaresAcrossInWindow = 10;
-        var nYSquaresAcrossInWindow = 10;
+
         var nGridSquaresAcross = 4;
-        var shapeLocation = new Coordinate(2,2);
+        var shapeLocation = new Coordinate(2, 2);
         var fallingShape = new LongShape(shapeLocation);
-        fallingShape.ActuallyRotateShape(Direction.Clockwise);
-        fallingShape.ActuallyTranslateShape(new Coordinate(-2,0));
+        fallingShape.Rotate(Direction.Clockwise);
+        fallingShape.Translate(new Coordinate(-2, 0));
         List<Block> settledBlocks = new List<Block>();
         var myGrid = new ShapesOnGrid(
             fallingShape,
             settledBlocks,
             nGridSquaresAcross,
             nGridSquaresAcross
-            );
+        );
         myGrid.rotateFallingShape(Direction.Clockwise);
         fallingShape.currentOrientation.Should().Be(Orientation.two);
         fallingShape.Blocks.Should()
-            .BeEquivalentTo(desiredBlocks, (options) => options.Excluding((Block => Block.color)));
+            .BeEquivalentTo(desiredBlocks, options => options.Excluding(block => block.color));
+    }
+
+    public static TheoryData<List<Block>, Shape> EastCases = new()
+    {
+        {
+            [
+                new Block(new Coordinate(0, 1)),
+                new Block(new Coordinate(1, 1)),
+                new Block(new Coordinate(2, 1)),
+                new Block(new Coordinate(1, 2))
+            ],
+            new TShape(new Coordinate(1, 1))
+        },
+        {
+            [
+                new Block(new Coordinate(0, 1)),
+                new Block(new Coordinate(1, 1)),
+                new Block(new Coordinate(2, 1)),
+                new Block(new Coordinate(0, 2))
+            ],
+            new LShape(new Coordinate(1, 1))
+        },
+        {
+            [
+                new Block(new Coordinate(0, 1)),
+                new Block(new Coordinate(1, 1)),
+                new Block(new Coordinate(2, 1)),
+                new Block(new Coordinate(0, 2))
+            ],
+            new LShape(new Coordinate(1, 1))
+        }
+    };
+
+    [Theory]
+    [MemberData(nameof(EastCases))]
+    public void EastShapeShouldRotateWhenAgainstLeftWall(List<Block> desiredBlocks, Shape fallingShape)
+    {
+        const int nGridSquaresAcross = 3;
+        fallingShape.Rotate(Direction.Clockwise);
+        fallingShape.Translate(new Coordinate(-1, 0));
+        List<Block> settledBlocks = [];
+
+        var myGrid = new ShapesOnGrid(
+            fallingShape,
+            settledBlocks,
+            nGridSquaresAcross,
+            nGridSquaresAcross
+        );
+
+        myGrid.rotateFallingShape(Direction.Clockwise);
+        fallingShape.Blocks.Should()
+            .BeEquivalentTo(desiredBlocks, options => options.Excluding(block => block.color));
+    }
+
+
+    public static TheoryData<List<Block>, Shape> WestCases = new()
+    {
+        {
+            [
+                new Block(new Coordinate(0, 1)),
+                new Block(new Coordinate(1, 1)),
+                new Block(new Coordinate(2, 1)),
+                new Block(new Coordinate(1, 0))
+            ],
+            new TShape(new Coordinate(1, 1))
+        },
+        {
+            [
+                new Block(new Coordinate(0, 1)),
+                new Block(new Coordinate(1, 1)),
+                new Block(new Coordinate(2, 1)),
+                new Block(new Coordinate(2, 0))
+            ],
+            new LShape(new Coordinate(1, 1))
+        }
+    };
+
+    [Theory]
+    [MemberData(nameof(WestCases))]
+    public void WestShapeShouldRotateWhenAgainstRightWall(List<Block>desiredBlocks, Shape fallingShape)
+    {
+        const int nGridSquaresAcross = 3;
+        fallingShape.Rotate(Direction.CounterClockwise);
+        fallingShape.Translate(new Coordinate(1,0));
+        List<Block> settledBlocks = [];
+        
+        var myGrid = new ShapesOnGrid(
+            fallingShape,
+            settledBlocks,
+            nGridSquaresAcross,
+            nGridSquaresAcross
+        );
+        
+        myGrid.rotateFallingShape(Direction.Clockwise);
+        fallingShape.Blocks.Should()
+            .BeEquivalentTo(desiredBlocks, options => options.Excluding(block => block.color));
+    }
+
+
+    public static TheoryData<List<Block>, Shape> NorthCases = new()
+    {
+        {
+            [
+                new Block(new Coordinate(1, 0)),
+                new Block(new Coordinate(1, 1)),
+                new Block(new Coordinate(1, 2)),
+                new Block(new Coordinate(2, 1))
+            ],
+            new TShape(new Coordinate(1, 2))
+        }
+    };
+    
+    [Theory]
+    [MemberData(nameof(NorthCases))]
+    public void NorthShapeShouldRotateWhenAgainstFloor(List<Block>desiredBlocks, Shape fallingShape)
+    {
+        const int nGridSquaresAcross = 3;
+        List<Block> settledBlocks = [];
+        
+        var myGrid = new ShapesOnGrid(
+            fallingShape,
+            settledBlocks,
+            nGridSquaresAcross,
+            nGridSquaresAcross
+        );
+        
+        myGrid.rotateFallingShape(Direction.Clockwise);
+        fallingShape.Blocks.Should()
+            .BeEquivalentTo(desiredBlocks, options => options.Excluding(block => block.color));
     }
     
-    //things I need to do this test:
-    //I need to know how many Blocks are up and across
-    //I need to know where the other Blocks are
-    //Falling Shape and Location
-    //I don't need to know how it translates into the window dimentions
-    //I just need to have the grid and draw it using another class
+    
+    
+        
+    
+    
+    
     
 }

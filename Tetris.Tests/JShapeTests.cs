@@ -51,7 +51,7 @@ public class JShapeTest
     {
         var jShape = new JShape(new Coordinate(1,1));
         jShape.currentOrientation = Orientation.zero;
-        jShape.ActuallyRotateShape(direction);
+        jShape.Rotate(direction);
         jShape.Blocks.Should().BeEquivalentTo(
             desiredShape,
             (options)=>options.Excluding((Block)=>Block.color)

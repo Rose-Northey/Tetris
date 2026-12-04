@@ -26,15 +26,15 @@ public static class Renderer
     
     private static Coordinate gridToWindowCoordinates(Coordinate gridLocation)
     {
-        var windowX = gridLocation.x * Settings.BlockInPixels.width + Settings.Origin.x;
-        var windowY = gridLocation.y * Settings.BlockInPixels.width+ Settings.Origin.y;
+        var windowX = gridLocation.x * BlockInPixels.width + Origin.x;
+        var windowY = gridLocation.y * BlockInPixels.width+ Origin.y;
         return new Coordinate(windowX, windowY);
     }
     
     private static void DrawBlock(Block Block)
     {
         var absolutePosition = gridToWindowCoordinates(Block.coordinate); 
-        Raylib.DrawRectangle(absolutePosition.x, absolutePosition.y, Settings.BlockInPixels.width, Settings.BlockInPixels.width, Block.color);
+        Raylib.DrawRectangle(absolutePosition.x, absolutePosition.y, BlockInPixels.width, BlockInPixels.width, Block.color);
     }
 
     

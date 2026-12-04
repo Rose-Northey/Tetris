@@ -46,7 +46,7 @@ public abstract class Shape
     }
     
 
-    public void ActuallyTranslateShape(Coordinate translation)
+    public void Translate(Coordinate translation)
     {
         center = new Coordinate(center.x+translation.x, center.y+translation.y);
         foreach (var Block in Blocks)
@@ -55,7 +55,7 @@ public abstract class Shape
         }
     }
 
-    public void ActuallyRotateShape(Direction direction)
+    public void Rotate(Direction direction)
     {
         currentOrientation = FindNewOrientation(direction);
         foreach (var Block in Blocks)

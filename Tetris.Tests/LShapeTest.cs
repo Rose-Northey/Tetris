@@ -51,7 +51,7 @@ public class LShapeTest
     {
         var longShape = new LShape(new Coordinate(1,1));
         longShape.currentOrientation = Orientation.zero;
-        longShape.ActuallyRotateShape(direction);
+        longShape.Rotate(direction);
         longShape.Blocks.Should().BeEquivalentTo(
             desiredShape,
             (options)=>options.Excluding((Block)=>Block.color)

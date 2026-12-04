@@ -45,7 +45,7 @@ internal static class Program
 
     private static void PlayTetris(GameState gameState)
     {
-        gameState.ShapesOnGrid.DrawFrame();
+        Renderer.DrawFrame(gameState.ShapesOnGrid.fallingShape, gameState.ShapesOnGrid.settledBlocks, gameState.ShapesOnGrid.waitingShapes);
         DrawScore(gameState.score);
         handleInput(gameState);
         if (gameState.gameTime <= gameState.gameSpeed) return;

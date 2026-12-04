@@ -49,7 +49,7 @@ public class ZShapeTests
     public void RotatesToOrientation(Direction rotation, List<Block> desiredBlocks, Orientation desiredOrientation)
     {
         Shape myZShape = new ZShape(new Coordinate(1, 1));
-        myZShape.ActuallyRotateShape(rotation);
+        myZShape.Rotate(rotation);
         myZShape.Blocks.Should().BeEquivalentTo(
             desiredBlocks,
             options => options.Excluding(Block => Block.color)

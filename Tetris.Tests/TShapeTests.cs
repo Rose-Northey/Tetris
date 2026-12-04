@@ -48,7 +48,7 @@ public class TShapeTests
     public void RotatesToOrientation(Direction rotation, List<Block> desiredBlocks, Orientation desiredOrientation)
     {
         Shape myTShape = new TShape(new Coordinate(1, 1));
-        myTShape.ActuallyRotateShape(rotation);
+        myTShape.Rotate(rotation);
         myTShape.Blocks.Should().BeEquivalentTo(
             desiredBlocks,
             options => options.Excluding(Block => Block.color)
