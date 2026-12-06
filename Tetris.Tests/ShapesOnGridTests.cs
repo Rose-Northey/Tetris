@@ -134,10 +134,10 @@ public class ShapesOnGridTests
     {
         {
             [
-                new Block(new Coordinate(1, 0)),
+                new Block(new Coordinate(0, 0)),
+                new Block(new Coordinate(0, 1)),
                 new Block(new Coordinate(1, 1)),
-                new Block(new Coordinate(1, 2)),
-                new Block(new Coordinate(2, 1))
+                new Block(new Coordinate(0, 2))
             ],
             new TShape(new Coordinate(1, 2))
         }
