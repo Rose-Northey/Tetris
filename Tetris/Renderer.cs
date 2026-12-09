@@ -87,6 +87,17 @@ public static class Renderer
         }
     }
     
+    public static void OpenTetrisInMiddleOfScreen()
+    {
+        Raylib.InitWindow(Settings.WindowInPixels.width, Settings.WindowInPixels.height, "Tetris");
+        var monitorPos = Raylib.GetMonitorPosition(1);
+        var monitorWidth = Raylib.GetMonitorWidth(1);
+        var monitorHeight = Raylib.GetMonitorHeight(1);
+        Raylib.SetWindowPosition(
+            (int)(monitorPos.X + (monitorWidth - Settings.WindowInPixels.width) / 2),
+            (int)(monitorPos.Y + (monitorHeight - Settings.WindowInPixels.width) / 2)
+        );  
+    }
     
     
 }

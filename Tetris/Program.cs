@@ -8,7 +8,7 @@ internal static class Program
 {
 
  
-    private static readonly Color colourOfBG= Color.FromHSV(222, 0.55f, 0.18f);
+    
 
 
     public static void Main()
@@ -19,12 +19,12 @@ internal static class Program
         };
         gameState.ShapesOnGrid.onRowClear = gameState.onRowClear;
         gameState.Reset();
-        openTetrisInMiddleOfScreen();
+        Renderer.OpenTetrisInMiddleOfScreen();
         while (!Raylib.WindowShouldClose())
         {
             gameState.gameTime += Raylib.GetFrameTime();
             Raylib.BeginDrawing();
-            Raylib.ClearBackground(colourOfBG);
+            Raylib.ClearBackground(Colours.Background);
             
             switch (gameState.gameStatus)
             {
@@ -79,17 +79,7 @@ internal static class Program
         if (Raylib.IsKeyPressed(KeyboardKey.Z)) gameState.ShapesOnGrid.rotateFallingShape(Direction.CounterClockwise);
     }
 
-    static void openTetrisInMiddleOfScreen()
-    {
-        Raylib.InitWindow(Settings.WindowInPixels.width, Settings.WindowInPixels.height, "Tetris");
-        var monitorPos = Raylib.GetMonitorPosition(1);
-        var monitorWidth = Raylib.GetMonitorWidth(1);
-        var monitorHeight = Raylib.GetMonitorHeight(1);
-        Raylib.SetWindowPosition(
-            (int)(monitorPos.X + (monitorWidth - Settings.WindowInPixels.width) / 2),
-            (int)(monitorPos.Y + (monitorHeight - Settings.WindowInPixels.width) / 2)
-        );  
-    }
+
 }
 
 public enum Direction

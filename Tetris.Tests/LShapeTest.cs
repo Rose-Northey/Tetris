@@ -1,4 +1,7 @@
+using System.Collections;
 using FluentAssertions;
+using Microsoft.VisualStudio.TestPlatform.TestHost;
+using Raylib_cs;
 
 namespace Tetris.Tests;
 
@@ -31,12 +34,12 @@ public class LShapeTest
     [Fact]
     public void EnsureInitialOrientationIsNorthL()
     {
-        var lShape = new LShape(new Coordinate(1, 1));
+        var lShape = new LShape(new Coordinate(1, 2));
         lShape.currentOrientation = Orientation.zero;
-        lShape.Blocks.Should().BeEquivalentTo(
-            north,
-            (options) => options.Excluding(Block => Block.color)
-        );
+            lShape.Blocks.Should().BeEquivalentTo(
+                north,
+                (options) => options.Excluding(Block => Block.color)
+            );
     }
 
     public static TheoryData<Direction, List<Block>, Orientation> RotationCases => new()
